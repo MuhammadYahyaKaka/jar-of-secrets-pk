@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  /* ---------- Safe storage: localStorage with in-memory fallback ---------- */
+  /* Safe storage: localStorage with in-memory fallback */
   var memStore = {};
   var storage = {
     get: function (k) {
@@ -40,7 +40,7 @@
     );
   }
 
-  /* ---------- API access ---------- */
+  /* API access */
   var baseMeta = document.querySelector('meta[name="jos-api-base"]');
   var API_BASE = ((baseMeta && baseMeta.getAttribute("content")) || "")
     .trim()
@@ -98,7 +98,7 @@
     return API_BASE + (u.charAt(0) === "/" ? u : "/" + u);
   }
 
-  /* ---------- Product art (inline SVG, blush + gold) ---------- */
+  /* Product art (inline SVG, blush + gold) */
   function jarArt(color, label) {
     return (
       '<svg width="150" height="168" viewBox="0 0 48 54" fill="none" aria-hidden="true">' +
@@ -203,7 +203,7 @@
     );
   }
 
-  /* ---------- Catalogue (always from the API; there is no local fallback) ---------- */
+  /* Catalogue (always from the API; there is no local fallback) */
   var catalogue = [];
   var categories = ["All"];
   var catalogueState = "loading"; // "loading" | "failed" | "ready"
@@ -251,7 +251,7 @@
     return list;
   }
 
-  /* ---------- Settings (always from the API) ---------- */
+  /* Settings (always from the API) */
   var settings = null;
   var settingsJson = null;
   var settingsBusy = false;
@@ -269,7 +269,7 @@
     );
   }
 
-  /* ---------- State ---------- */
+  /* State */
   var MAX_QTY = 100; // the API rejects a line above this
   var cart = [];
   try {
@@ -408,7 +408,7 @@
       });
   }
 
-  /* ---------- Shop rendering ---------- */
+  /* Shop rendering */
   function renderChips() {
     keepFocus($("chipRow"), function () {
       $("chipRow").innerHTML = categories
@@ -516,7 +516,7 @@
     });
   }
 
-  /* ---------- Detail ---------- */
+  /* Detail */
   function openDetail(id) {
     if (!byId(id)) return;
     detailId = id;
@@ -602,7 +602,7 @@
       });
   }
 
-  /* ---------- Cart ---------- */
+  /* Cart */
   function addToCart(id, qty) {
     var p = byId(id);
     if (!p) return;
@@ -766,7 +766,7 @@
     $("goCheckout").disabled = !cart.length || catalogueState !== "ready";
   }
 
-  /* ---------- Checkout ---------- */
+  /* Checkout */
   function renderCheckoutSummary() {
     var box = $("checkoutItems");
     if (!box) return;
@@ -804,7 +804,7 @@
     renderBankBox();
   }
 
-  /* ---------- Bank details ---------- */
+  /* Bank details */
   var bank = null,
     bankFailed = false,
     bankSeq = 0,
@@ -877,7 +877,7 @@
     );
   }
 
-  /* ---------- Duplicate prevention ---------- */
+  /* Duplicate prevention */
   var ORDER_KEY = "jos_public_order_key";
   function newOrderKey() {
     if (window.crypto && typeof crypto.randomUUID === "function")
@@ -949,7 +949,7 @@
     return !!(r && r.inDoubt);
   }
 
-  /* ---------- Placing an order ---------- */
+  /* Placing an order */
   function showAlert(el, msg) {
     el.textContent = msg;
     el.classList.add("show");
@@ -1208,7 +1208,7 @@
       "</p>";
   }
 
-  /* ---------- Screenshot ---------- */
+  /* Screenshot */
   var MAX_SHOT_BYTES = 5 * 1024 * 1024;
   function clearShot() {
     shotToken++;
@@ -1287,7 +1287,7 @@
     reader.readAsDataURL(f);
   }
 
-  /* ---------- Loading and keeping live ---------- */
+  /* Loading and keeping live */
   function applyCatalogue(list) {
     var prev = catalogue;
     var json = JSON.stringify(list);
@@ -1437,7 +1437,7 @@
     loadSettings();
   }
 
-  /* ---------- Wiring ---------- */
+  /* Wiring */
   function init() {
     renderChips();
     renderGrid();

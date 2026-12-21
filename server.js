@@ -1,11 +1,7 @@
-/**
- * Jar of Secrets PK — store server. docs/API.md is the contract for every route here.
- * Zero npm dependencies: Node.js built-ins only.
- * Run: node server.js
- *
- * Handlers do their database work synchronously (node:sqlite is synchronous), so once a request body has
- * been read, nothing else can run until that handler finishes. Two orders can never interleave.
- */
+// Jar of Secrets PK store server. Run: node server.js
+// No npm dependencies, Node built-ins only. Route details are in docs/API.md.
+// Database work is synchronous (node:sqlite), so once a request body is read
+// a handler runs to the end without another order slipping in between.
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
@@ -17,7 +13,7 @@ const {
 } = require('./lib/db');
 const { newOrderId, newId, randomFileName, decodeBase64Strict, detectFileType, normalizeMobile, hashPassword, verifyPassword } = require('./lib/util');
 
-// ---------- Configuration ----------
+// Configuration
 
 const PORT = process.env.PORT === undefined || process.env.PORT === '' ? 3000 : Number(process.env.PORT);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -58,7 +54,7 @@ const PRODUCT_IMAGE_TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp'
 
 let db;
 
-// ---------- Errors and responses ----------
+// Errors and responses
 
 class ApiError extends Error {
   constructor(status, code, message) {
@@ -107,7 +103,7 @@ function handleError(req, res, error) {
   sendJSON(res, 500, { error: 'Something went wrong. Please try again.', code: 'SERVER_ERROR' });
 }
 
-// ---------- Reading request bodies ----------
+// Reading request bodies
 
 /**
  * Reads the body as a JSON object. Past the limit it stops buffering but keeps draining, because closing the
@@ -160,7 +156,7 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-// ---------- Text validation ----------
+// Text validation
 // Handlers only ever read named fields from request objects, so a "__proto__" key in a body goes nowhere.
 
 /** One line of text: tabs and newlines become spaces, other control characters are removed. */
@@ -202,7 +198,7 @@ function likePattern(value) {
   return `%${value.replace(/[\\%_]/g, '\\$&')}%`;
 }
 
-// ---------- Rate limiting ----------
+// Rate limiting
 
 /** Counts events per key in fixed windows. Expired entries are pruned, and the map's size is capped. */
 function createLimiter(windowMs, maxKeys = 20000) {
@@ -258,7 +254,7 @@ function clientIp(req) {
   return ip.replace(/^::ffff:/, '');
 }
 
-// ---------- Settings ----------
+// Settings
 
 function getSettings() {
   const settings = {};
@@ -311,7 +307,7 @@ function updateSettings(body) {
   }
 }
 
-// ---------- Products ----------
+// Products
 
 function productView(row) {
   return {
@@ -459,7 +455,7 @@ function deleteProduct(id) {
   removeUnreferencedImages(JSON.parse(current.images));
 }
 
-// ---------- Orders: reading ----------
+// Orders: reading
 
 const getItems = (orderId) => db.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id').all(orderId);
 
@@ -578,7 +574,7 @@ function listCustomers(query) {
   }));
 }
 
-// ---------- Orders: creating ----------
+// Orders: creating
 
 function parseCustomer(value, settings) {
   if (!isPlainObject(value)) invalid('Please fill in your delivery details.');
@@ -725,7 +721,7 @@ function addHistory(orderId, at, field, from, to, note, actor) {
     .run(orderId, at, field, from, to, note, actor);
 }
 
-// ---------- Orders: admin changes ----------
+// Orders: admin changes
 
 function nextPaymentStatus(body, order) {
   let next = order.payment_status;
@@ -806,7 +802,7 @@ async function sendScreenshot(res, orderId) {
   res.end(data);
 }
 
-// ---------- Notifications ----------
+// Notifications
 
 function formatOrderMessage(order, items, hasScreenshot) {
   const lines = [
@@ -884,7 +880,7 @@ async function notifyOrder(order) {
   });
 }
 
-// ---------- Admin auth ----------
+// Admin auth
 
 // Used when the username is unknown, so that a wrong username takes as long as a wrong password.
 const DUMMY_SALT = crypto.randomBytes(16).toString('hex');
@@ -976,7 +972,7 @@ function adminLogout(req, res) {
   sendJSON(res, 200, { ok: true });
 }
 
-// ---------- API routing ----------
+// API routing
 
 function applyCors(req, res) {
   if (!ALLOWED_ORIGINS.size) return;
@@ -1110,7 +1106,7 @@ async function handleAdminApi(req, res, pathname, query, method, ip) {
   notFound();
 }
 
-// ---------- Static files ----------
+// Static files
 
 async function sendProductImage(req, res, name) {
   let data;
@@ -1181,7 +1177,7 @@ async function handleStatic(req, res, pathname) {
   return sendPublicFile(req, res, pathname);
 }
 
-// ---------- Server ----------
+// Server
 
 async function handleRequest(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
